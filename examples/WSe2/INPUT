@@ -1,0 +1,18 @@
+INPUT_PARAMETERS
+calculation scf
+basis_type lcao
+ks_solver lapack
+symmetry -1
+gamma_only 0
+pseudo_dir ../data
+orbital_dir ../data
+dft_functional SCHEME_B
+ecutwfc 100
+nbands 24
+scf_thr 1e-7
+scf_nmax 90
+smearing_method gaussian
+smearing_sigma 0.002
+mixing_type broyden
+mixing_gg0 0
+mixing_beta 0.35

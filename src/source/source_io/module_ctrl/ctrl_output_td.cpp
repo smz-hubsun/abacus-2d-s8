@@ -1,0 +1,97 @@
+#include "ctrl_output_td.h"
+
+#include "source_base/parallel_global.h"
+#include "source_io/module_current/td_current_io.h"
+#include "source_io/module_parameter/parameter.h"
+
+namespace ModuleIO
+{
+
+template <typename TR>
+void ctrl_output_td(const UnitCell& ucell,
+                    double** rho_save,
+                    const ModulePW::PW_Basis* rhopw,
+                    const int istep,
+                    const psi::Psi<std::complex<double>>* psi,
+                    const elecstate::ElecState* pelec,
+                    const K_Vectors& kv,
+                    const TwoCenterIntegrator* intor,
+                    const Parallel_Orbitals* pv,
+                    const LCAO_Orbitals& orb,
+                    const Velocity_op<TR>* velocity_mat,
+                    const Grid_Driver& grid,
+                    hamilt::HamiltLCAO<std::complex<double>, TR>* p_hamilt,
+                    Record_adj& RA,
+                    TD_info* td_p,
+                    const Exx_NAO<std::complex<double>>& exx_nao,
+                    const Exx_Info& exx_info)
+{
+    ModuleBase::TITLE("ModuleIO", "ctrl_output_td");
+
+#ifdef __LCAO
+    // (1) Write current information
+    const elecstate::ElecStateLCAO<std::complex<double>>* pelec_lcao
+        = dynamic_cast<const elecstate::ElecStateLCAO<std::complex<double>>*>(pelec);
+
+    if (!pelec_lcao)
+    {
+        ModuleBase::WARNING_QUIT("ModuleIO::ctrl_output_td", "Failed to cast ElecState to ElecStateLCAO");
+    }
+
+    if (TD_info::out_current == 1)
+    {
+        if (TD_info::out_current_k)
+        {
+            ModuleIO::write_current_eachk<TR>(ucell, istep, psi, pelec, kv, intor, pv, orb, velocity_mat, td_p, RA);
+        }
+        else
+        {
+            ModuleIO::write_current<TR>(ucell, istep, psi, pelec, kv, intor, pv, orb, velocity_mat, td_p, RA);
+        }
+    }
+    else if (TD_info::out_current == 2)
+    {
+        const hamilt::HContainer<TR>* sR = p_hamilt->getSR();
+        const std::vector<hamilt::HContainer<TR>*> spin_hR = p_hamilt->getHR_vector();
+        ModuleIO::write_current(ucell, grid, istep, psi, pelec, kv, pv, orb, td_p, sR, spin_hR, exx_nao, exx_info);
+    }
+#endif // __LCAO
+}
+
+template void ctrl_output_td<double>(const UnitCell&,
+                                     double**,
+                                     const ModulePW::PW_Basis*,
+                                     const int,
+                                     const psi::Psi<std::complex<double>>*,
+                                     const elecstate::ElecState*,
+                                     const K_Vectors&,
+                                     const TwoCenterIntegrator*,
+                                     const Parallel_Orbitals*,
+                                     const LCAO_Orbitals&,
+                                     const Velocity_op<double>*,
+                                     const Grid_Driver&,
+                                     hamilt::HamiltLCAO<std::complex<double>, double>*,
+                                     Record_adj&,
+                                     TD_info*,
+                                     const Exx_NAO<std::complex<double>>&,
+                                     const Exx_Info&);
+
+template void ctrl_output_td<std::complex<double>>(const UnitCell&,
+                                                   double**,
+                                                   const ModulePW::PW_Basis*,
+                                                   const int,
+                                                   const psi::Psi<std::complex<double>>*,
+                                                   const elecstate::ElecState*,
+                                                   const K_Vectors&,
+                                                   const TwoCenterIntegrator*,
+                                                   const Parallel_Orbitals*,
+                                                   const LCAO_Orbitals&,
+                                                   const Velocity_op<std::complex<double>>*,
+                                                   const Grid_Driver&,
+                                                   hamilt::HamiltLCAO<std::complex<double>, std::complex<double>>*,
+                                                   Record_adj&,
+                                                   TD_info*,
+                                                   const Exx_NAO<std::complex<double>>&,
+                                                   const Exx_Info&);
+
+} // namespace ModuleIO
