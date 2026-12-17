@@ -1,4 +1,6 @@
 # ABACUS 2D S8 · 二维材料能带计算
+ 
+**非官方研究版** · smz-hubsun 于 2026-12-17 发布的修改版，未经 ABACUS 官方认证或背书。[改动与许可](NOTICE.md)
 
 基于 [ABACUS](https://github.com/deepmodeling/abacus-develop) 的独立研究版。支持空间加权 LmBJ、弱张量 LmBJ 和方案 B。适用于固定结构、非磁性、无 SOC 的二维半导体和绝缘体。未纳入官方发行版。
 
